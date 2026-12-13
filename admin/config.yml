@@ -166,6 +166,11 @@ collections:
                 widget: object
                 collapsed: false
                 fields:
+                  - label: "공통 시간표 이미지 (학년 구분 없이 한 장일 때)"
+                    name: 공통
+                    widget: image
+                    required: false
+                    hint: "이 칸에 이미지를 넣으면 학년별 이미지 대신 이 한 장만 표시됩니다."
                   - { label: "초5 시간표 이미지", name: 초5, widget: image, required: false }
                   - { label: "초6 시간표 이미지", name: 초6, widget: image, required: false }
                   - { label: "중1 시간표 이미지", name: 중1, widget: image, required: false }

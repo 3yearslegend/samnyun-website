@@ -392,15 +392,39 @@
   function renderOutput() {
     const out    = document.getElementById('ttOutput');
     const d2Wrap = document.getElementById('ttD2Wrap');
+    const d3Wrap = document.getElementById('ttD3Wrap');
     const d4Wrap = document.getElementById('ttD4Wrap');
     if (!ttData) return;
 
     const branch = (ttData.branches || []).find(b => b.id === selBranch);
     if (!branch) return;
 
-    const images = branch.images || null;
+    const images      = branch.images || null;
+    const commonSrc   = images && images['공통'];
     const anyImageSet = images && Object.values(images).some(v => v);
     const hasCourses  = Array.isArray(branch.courses) && branch.courses.length > 0;
+
+    /* 공통 이미지 모드: 공통 이미지 한 장이면 학년 UI 전부 숨김 */
+    if (commonSrc) {
+      d2Wrap.style.display = 'none';
+      d3Wrap.style.display = 'none';
+      d4Wrap.style.display = 'none';
+
+      out.innerHTML = `
+        <p class="timetable-note">${ttData.note}</p>
+        <div class="timetable-img-wrap">
+          <a href="${commonSrc}" target="_blank" rel="noopener" title="원본 이미지 새 탭으로 열기">
+            <img src="${commonSrc}" alt="${branch.branch} 시간표" class="timetable-img">
+          </a>
+        </div>
+        <p class="timetable-img-link">
+          <a href="${commonSrc}" target="_blank" rel="noopener">원본 이미지 새 탭으로 열기 ↗</a>
+        </p>`;
+      return;
+    }
+
+    /* 공통 이미지가 없으면 학년 그룹 UI는 노출 */
+    d3Wrap.style.display = '';
 
     /* 텍스트 모드 (하위 호환): images에 아무것도 없고 courses가 있을 때만 */
     if (!anyImageSet && hasCourses) {
