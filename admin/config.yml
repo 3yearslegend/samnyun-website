@@ -161,14 +161,19 @@ collections:
             fields:
               - { label: 지점명, name: branch, widget: string }
               - { label: "지점 ID (gojan / zai / hyper)", name: id, widget: string }
-              - label: "시간표 이미지 (학년별 — 업로드한 학년 이미지가 표시됩니다)"
+              - label: "시간표 이미지 (세부 학년별 — 업로드한 학년 이미지가 표시됩니다)"
                 name: images
                 widget: object
                 collapsed: false
                 fields:
-                  - { label: "초등 시간표 이미지", name: 초등, widget: image, required: false }
-                  - { label: "중등 시간표 이미지", name: 중등, widget: image, required: false }
-                  - { label: "고등 시간표 이미지", name: 고등, widget: image, required: false }
+                  - { label: "초5 시간표 이미지", name: 초5, widget: image, required: false }
+                  - { label: "초6 시간표 이미지", name: 초6, widget: image, required: false }
+                  - { label: "중1 시간표 이미지", name: 중1, widget: image, required: false }
+                  - { label: "중2 시간표 이미지", name: 중2, widget: image, required: false }
+                  - { label: "중3 시간표 이미지", name: 중3, widget: image, required: false }
+                  - { label: "고1 시간표 이미지", name: 고1, widget: image, required: false }
+                  - { label: "고2 시간표 이미지", name: 고2, widget: image, required: false }
+                  - { label: "고3 시간표 이미지", name: 고3, widget: image, required: false }
               - label: "과정 목록 (하위 호환용 — 이미지가 전부 비어 있을 때만 표시되는 텍스트 시간표)"
                 name: courses
                 widget: list

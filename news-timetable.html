@@ -77,12 +77,19 @@
     .tt-d2-btn:hover { border-color: var(--red); color: var(--red); }
     .tt-d2-btn.active { border-color: var(--red); background: var(--red-light); color: var(--red); }
 
-    /* ── DEPTH 3 : 학년 배지 ── */
-    .tt-d3-wrap { display: flex; align-items: center; gap: 10px; margin-bottom: 36px; }
+    /* ── DEPTH 3 : 학년 그룹 배지 ── */
+    .tt-d3-wrap { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
     .tt-d3 { display: flex; gap: 6px; }
     .tt-d3-badge { padding: 5px 16px; border-radius: 100px; font-size: 12px; font-weight: 700; border: 1.5px solid var(--border); color: var(--gray-dark); background: var(--white); cursor: pointer; transition: all 0.18s; font-family: var(--font-sans); }
     .tt-d3-badge:hover { border-color: var(--black); }
     .tt-d3-badge.active { background: var(--black); color: var(--white); border-color: var(--black); }
+
+    /* ── DEPTH 4 : 세부 학년 배지 ── */
+    .tt-d4-wrap { display: flex; align-items: center; gap: 10px; margin-bottom: 36px; }
+    .tt-d4 { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tt-d4-badge { padding: 5px 14px; border-radius: 100px; font-size: 12px; font-weight: 600; border: 1.5px solid var(--border); color: var(--gray-dark); background: var(--white); cursor: pointer; transition: all 0.18s; font-family: var(--font-sans); }
+    .tt-d4-badge:hover { border-color: var(--red); color: var(--red); }
+    .tt-d4-badge.active { background: var(--red); color: var(--white); border-color: var(--red); }
 
     /* ── 구분선 ── */
     .tt-filter-divider { border: none; border-top: 1px solid var(--border); margin: 0 0 28px; }
@@ -104,7 +111,7 @@
 
     @media (max-width: 640px) {
       .tt-d1-btn { padding: 9px 20px; font-size: 13px; }
-      .tt-d2-wrap, .tt-d3-wrap { flex-wrap: wrap; gap: 8px; }
+      .tt-d2-wrap, .tt-d3-wrap, .tt-d4-wrap { flex-wrap: wrap; gap: 8px; }
       .tt-filter-label { width: 100%; }
       .timetable-img-wrap { border-radius: 6px; }
     }
@@ -298,7 +305,7 @@
       </div>
     </div>
 
-    <!-- Depth 3: 학년 배지 -->
+    <!-- Depth 3: 학년 그룹 배지 -->
     <div class="tt-d3-wrap fade-up" id="ttD3Wrap">
       <span class="tt-filter-label">학년</span>
       <div class="tt-d3" id="ttD3">
@@ -306,6 +313,12 @@
         <button class="tt-d3-badge" data-grade="중등">중등</button>
         <button class="tt-d3-badge" data-grade="고등">고등</button>
       </div>
+    </div>
+
+    <!-- Depth 4: 세부 학년 배지 -->
+    <div class="tt-d4-wrap fade-up" id="ttD4Wrap">
+      <span class="tt-filter-label">세부 학년</span>
+      <div class="tt-d4" id="ttD4"></div>
     </div>
 
     <hr class="tt-filter-divider fade-up">
@@ -355,27 +368,44 @@
   fsClose.addEventListener('click', closeFsMenu);
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFsMenu(); });
 
-  /* ── 3단계 필터 상태 ── */
-  let ttData = null;
-  let selBranch = 'gojan';
-  let selType   = '정규';
-  let selGrade  = '초등';
+  /* ── 필터 상태 ── */
+  const GRADE_GROUPS = {
+    '초등': ['초5', '초6'],
+    '중등': ['중1', '중2', '중3'],
+    '고등': ['고1', '고2', '고3']
+  };
+  let ttData       = null;
+  let selBranch    = 'gojan';
+  let selType      = '정규';
+  let selGrade     = '초등';
+  let selSubGrade  = '초5';
+
+  function renderSubGrades() {
+    const wrap = document.getElementById('ttD4');
+    const subs = GRADE_GROUPS[selGrade] || [];
+    if (!subs.includes(selSubGrade)) selSubGrade = subs[0];
+    wrap.innerHTML = subs.map(sg => `
+      <button class="tt-d4-badge ${sg === selSubGrade ? 'active' : ''}" data-sub="${sg}">${sg}</button>
+    `).join('');
+  }
 
   function renderOutput() {
     const out    = document.getElementById('ttOutput');
     const d2Wrap = document.getElementById('ttD2Wrap');
+    const d4Wrap = document.getElementById('ttD4Wrap');
     if (!ttData) return;
 
     const branch = (ttData.branches || []).find(b => b.id === selBranch);
     if (!branch) return;
 
     const images = branch.images || null;
-    const anyImageSet = images && (images['초등'] || images['중등'] || images['고등']);
+    const anyImageSet = images && Object.values(images).some(v => v);
     const hasCourses  = Array.isArray(branch.courses) && branch.courses.length > 0;
 
     /* 텍스트 모드 (하위 호환): images에 아무것도 없고 courses가 있을 때만 */
     if (!anyImageSet && hasCourses) {
       d2Wrap.style.display = '';
+      d4Wrap.style.display = 'none';
 
       const filtered = branch.courses.filter(c =>
         c.type === selType && c.grade === selGrade
@@ -409,15 +439,16 @@
       return;
     }
 
-    /* 이미지 모드 (기본): 지점×학년별 이미지 */
+    /* 이미지 모드 (기본): 지점×세부 학년별 이미지 */
     d2Wrap.style.display = 'none';
+    d4Wrap.style.display = '';
 
-    const src = images ? images[selGrade] : '';
+    const src = images ? images[selSubGrade] : '';
     if (!src) {
       out.innerHTML = `
         <p class="timetable-note">${ttData.note}</p>
         <div class="tt-empty">
-          <p>${branch.branch} · ${selGrade} 시간표</p>
+          <p>${branch.branch} · ${selSubGrade} 시간표</p>
           <p>준비 중입니다. 카카오톡 채널로 문의해 주세요.</p>
         </div>`;
       return;
@@ -427,7 +458,7 @@
       <p class="timetable-note">${ttData.note}</p>
       <div class="timetable-img-wrap">
         <a href="${src}" target="_blank" rel="noopener" title="원본 이미지 새 탭으로 열기">
-          <img src="${src}" alt="${branch.branch} ${selGrade} 시간표" class="timetable-img">
+          <img src="${src}" alt="${branch.branch} ${selSubGrade} 시간표" class="timetable-img">
         </a>
       </div>
       <p class="timetable-img-link">
@@ -455,15 +486,29 @@
     renderOutput();
   });
 
-  /* ── Depth 3: 학년 ── */
+  /* ── Depth 3: 학년 그룹 ── */
   document.getElementById('ttD3').addEventListener('click', e => {
     const btn = e.target.closest('.tt-d3-badge');
     if (!btn) return;
     document.querySelectorAll('.tt-d3-badge').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     selGrade = btn.dataset.grade;
+    selSubGrade = (GRADE_GROUPS[selGrade] || [])[0];
+    renderSubGrades();
     renderOutput();
   });
+
+  /* ── Depth 4: 세부 학년 ── */
+  document.getElementById('ttD4').addEventListener('click', e => {
+    const btn = e.target.closest('.tt-d4-badge');
+    if (!btn) return;
+    document.querySelectorAll('.tt-d4-badge').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selSubGrade = btn.dataset.sub;
+    renderOutput();
+  });
+
+  renderSubGrades();
 
   fetch('data/timetable.json')
     .then(r => r.json())
