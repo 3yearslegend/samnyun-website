@@ -2,6 +2,7 @@
   "note": "시간표는 학원 사정에 따라 변경될 수 있습니다. 최신 정보는 전화 또는 카카오톡으로 문의해 주세요.",
   "branches": [
     {
+      "type": "with_grades",
       "branch": "고잔점",
       "id": "gojan",
       "images": {
@@ -18,6 +19,7 @@
       "courses": []
     },
     {
+      "type": "with_grades",
       "branch": "자이점",
       "id": "zai",
       "images": {
@@ -34,18 +36,12 @@
       "courses": []
     },
     {
+      "type": "no_grades",
       "branch": "하이퍼관",
       "id": "hyper",
+      "noGrades": true,
       "images": {
-        "공통": "/uploads/KakaoTalk_Photo_2026-12-13-13-24-01.jpeg",
-        "초5": "",
-        "초6": "",
-        "중1": "",
-        "중2": "",
-        "중3": "",
-        "고1": "",
-        "고2": "",
-        "고3": ""
+        "공통": "/uploads/KakaoTalk_Photo_2026-12-13-13-24-01.jpeg"
       },
       "courses": []
     }

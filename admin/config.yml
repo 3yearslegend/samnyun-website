@@ -158,46 +158,88 @@ collections:
             name: branches
             widget: list
             collapsed: true
-            fields:
-              - { label: 지점명, name: branch, widget: string }
-              - { label: "지점 ID (gojan / zai / hyper)", name: id, widget: string }
-              - label: "시간표 이미지 (세부 학년별 — 업로드한 학년 이미지가 표시됩니다)"
-                name: images
+            types:
+              - name: with_grades
+                label: "학년별 이미지 지점 (고잔점/자이점)"
                 widget: object
-                collapsed: false
+                summary: '{{fields.branch}}'
                 fields:
-                  - label: "공통 시간표 이미지 (학년 구분 없이 한 장일 때)"
-                    name: 공통
-                    widget: image
+                  - { label: 지점명, name: branch, widget: string }
+                  - { label: "지점 ID (gojan / zai)", name: id, widget: string }
+                  - label: "시간표 이미지 (세부 학년별 — 업로드한 학년 이미지가 표시됩니다)"
+                    name: images
+                    widget: object
+                    collapsed: false
+                    fields:
+                      - label: "공통 시간표 이미지 (학년 구분 없이 한 장일 때)"
+                        name: 공통
+                        widget: image
+                        required: false
+                        hint: "이 칸에 이미지를 넣으면 학년별 이미지 대신 이 한 장만 표시됩니다."
+                      - { label: "초5 시간표 이미지", name: 초5, widget: image, required: false }
+                      - { label: "초6 시간표 이미지", name: 초6, widget: image, required: false }
+                      - { label: "중1 시간표 이미지", name: 중1, widget: image, required: false }
+                      - { label: "중2 시간표 이미지", name: 중2, widget: image, required: false }
+                      - { label: "중3 시간표 이미지", name: 중3, widget: image, required: false }
+                      - { label: "고1 시간표 이미지", name: 고1, widget: image, required: false }
+                      - { label: "고2 시간표 이미지", name: 고2, widget: image, required: false }
+                      - { label: "고3 시간표 이미지", name: 고3, widget: image, required: false }
+                  - label: "과정 목록 (하위 호환용 — 이미지가 전부 비어 있을 때만 표시되는 텍스트 시간표)"
+                    name: courses
+                    widget: list
+                    collapsed: true
                     required: false
-                    hint: "이 칸에 이미지를 넣으면 학년별 이미지 대신 이 한 장만 표시됩니다."
-                  - { label: "초5 시간표 이미지", name: 초5, widget: image, required: false }
-                  - { label: "초6 시간표 이미지", name: 초6, widget: image, required: false }
-                  - { label: "중1 시간표 이미지", name: 중1, widget: image, required: false }
-                  - { label: "중2 시간표 이미지", name: 중2, widget: image, required: false }
-                  - { label: "중3 시간표 이미지", name: 중3, widget: image, required: false }
-                  - { label: "고1 시간표 이미지", name: 고1, widget: image, required: false }
-                  - { label: "고2 시간표 이미지", name: 고2, widget: image, required: false }
-                  - { label: "고3 시간표 이미지", name: 고3, widget: image, required: false }
-              - label: "과정 목록 (하위 호환용 — 이미지가 전부 비어 있을 때만 표시되는 텍스트 시간표)"
-                name: courses
-                widget: list
-                collapsed: true
-                required: false
+                    fields:
+                      - { label: 과정명, name: name, widget: string }
+                      - { label: "대상 (예: 중2~고3)", name: target, widget: string }
+                      - label: 학년
+                        name: grade
+                        widget: select
+                        options: [초등, 중등, 고등]
+                      - label: 과정 유형
+                        name: type
+                        widget: select
+                        options: [정규, 내신]
+                        default: 정규
+                      - { label: "요일 (예: 월·수·금)", name: days, widget: string }
+                      - { label: "시간 (예: 19:00 ~ 21:00)", name: time, widget: string }
+              - name: no_grades
+                label: "학년 구분 없는 지점 (하이퍼관처럼 공통 시간표 한 장만 쓰는 지점)"
+                widget: object
+                summary: '{{fields.branch}}'
                 fields:
-                  - { label: 과정명, name: name, widget: string }
-                  - { label: "대상 (예: 중2~고3)", name: target, widget: string }
-                  - label: 학년
-                    name: grade
-                    widget: select
-                    options: [초등, 중등, 고등]
-                  - label: 과정 유형
-                    name: type
-                    widget: select
-                    options: [정규, 내신]
-                    default: 정규
-                  - { label: "요일 (예: 월·수·금)", name: days, widget: string }
-                  - { label: "시간 (예: 19:00 ~ 21:00)", name: time, widget: string }
+                  - { label: 지점명, name: branch, widget: string }
+                  - { label: "지점 ID (hyper)", name: id, widget: string }
+                  - { label: "학년 구분 없음 (고정값)", name: noGrades, widget: hidden, default: true }
+                  - label: "공통 시간표 이미지"
+                    name: images
+                    widget: object
+                    collapsed: false
+                    fields:
+                      - label: "공통 시간표 이미지"
+                        name: 공통
+                        widget: image
+                        required: false
+                        hint: "학년 구분 없이 한 장의 시간표가 표시됩니다. (하이퍼관은 고등 전문관이라 학년별 시간표가 없습니다.)"
+                  - label: "과정 목록 (하위 호환용)"
+                    name: courses
+                    widget: list
+                    collapsed: true
+                    required: false
+                    fields:
+                      - { label: 과정명, name: name, widget: string }
+                      - { label: "대상 (예: 중2~고3)", name: target, widget: string }
+                      - label: 학년
+                        name: grade
+                        widget: select
+                        options: [초등, 중등, 고등]
+                      - label: 과정 유형
+                        name: type
+                        widget: select
+                        options: [정규, 내신]
+                        default: 정규
+                      - { label: "요일 (예: 월·수·금)", name: days, widget: string }
+                      - { label: "시간 (예: 19:00 ~ 21:00)", name: time, widget: string }
 
   - name: consultation
     label: 상담 가능 시간
